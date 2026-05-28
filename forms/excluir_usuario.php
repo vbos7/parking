@@ -7,7 +7,8 @@ if ($id > 0) {
     $stmt = $conn->prepare("DELETE FROM usuarios WHERE id = ?");
     $stmt->bind_param("i", $id);
     $stmt->execute();
+    header('Location: ../cadastro_usuarios.php?status=excsuccess');
 }
 
-header('Location: ../cadastro_usuarios.php');
+//header('Location: ../cadastro_usuarios.php');
 exit;

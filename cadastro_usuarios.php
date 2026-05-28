@@ -20,6 +20,7 @@ $perfilBadge = [
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title>Cadastro de Usuários - Estacionamento Senac</title>
     <?php include("components/import_css.php") ?>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 </head>
 
 <body id="page-top">
@@ -40,14 +41,6 @@ $perfilBadge = [
             </a>
         </div>
 
-        <?php if ($errorMsg): ?>
-            <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
-                <i class="fas fa-exclamation-circle mr-2"></i><?= htmlspecialchars($errorMsg) ?>
-                <button type="button" class="close" data-dismiss="alert" aria-label="Fechar">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-        <?php endif; ?>
 
         <div class="row">
 
@@ -276,6 +269,38 @@ $perfilBadge = [
     </div>
 
     <?php include("components/import_js.php") ?>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        <?php if (!empty($errorMsg)): ?>
+        Swal.fire({
+            icon: 'error',
+            title: 'Ops!',
+            text: '<?= addslashes(htmlspecialchars($errorMsg)) ?>',
+            confirmButtonColor: '#1a1a2e',
+            confirmButtonText: 'Fechar'
+        });
+        <?php elseif (isset($_GET['status']) && $_GET['status'] === 'success'): ?>
+        Swal.fire({
+            icon: 'success',
+            title: 'Cadastrado!',
+            text: 'Usuário adicionado com sucesso.',
+            confirmButtonColor: '#1a1a2e',
+            confirmButtonText: 'OK',
+            timer: 2500,
+            timerProgressBar: true
+        });
+        <?php elseif (isset($_GET['status']) && $_GET['status'] === 'excsuccess'): ?>
+        Swal.fire({
+            icon: 'success',
+            title: 'Excluído!',
+            text: 'Usuário excluído com sucesso.',
+            confirmButtonColor: '#1a1a2e',
+            confirmButtonText: 'OK',
+            timer: 2500,
+            timerProgressBar: true
+        });
+        <?php endif; ?>
+    </script>
 
 </body>
 

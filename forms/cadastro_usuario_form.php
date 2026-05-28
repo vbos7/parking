@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt  = $conn->prepare("INSERT INTO usuarios (nome, email, senha, usuario, perfil, ativo) VALUES (?, ?, ?, ?, ?, ?)");
         $stmt->bind_param("sssssi", $nome, $email, $senha, $usuario, $perfil, $ativo);
         $stmt->execute();
-        echo '<script>alert("Usuário adicionado com sucesso!"); window.location.href = "cadastro_usuarios.php";</script>';
+        header('Location: cadastro_usuarios.php?status=success');
         exit;
     }
 }
