@@ -1,60 +1,199 @@
 <?php
+require_once('data/fake_data.php');
+require_once('conn.php');
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
 
 <head>
-
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <title>Estacionamento Senac</title>
-    <?php include("estrutura/import_css.php") ?>
-
+    <title>Dashboard - Estacionamento Senac</title>
+    <?php include("components/import_css.php") ?>
 </head>
 
 <body id="page-top">
 
-    <?php include_once("./estrutura/menu.php"); ?>
+    <?php include_once("./components/menu.php"); ?>
 
     <!-- Begin Page Content -->
     <div class="container-fluid">
 
         <!-- Page Heading -->
         <div class="d-sm-flex align-items-center justify-content-between mb-4">
-            <h1 class="h3 mb-0 text-gray-800">Estacionamento Senac</h1>
-            <a href="#" class="d-none d-sm-inline-block btn btn-sm btn-dark shadow-sm"><i
-                    class="fas fa-download fa-sm text-white-50"></i> Gerar Relatório</a>
+            <h1 class="h3 mb-0 text-gray-800">Dashboard</h1>
+            <a href="#" class="d-none d-sm-inline-block btn btn-sm btn-dark shadow-sm">
+                <i class="fas fa-download fa-sm text-white-50 mr-1"></i> Gerar Relatório
+            </a>
         </div>
 
-        <div class="container mb-5">
-            <div class="row justify-content-center gap-2">
-                    <div class="card d-flex" style="width: 10rem;">
-                        <img src="./img/vermelho.png" style="width: 100px; margin: 0px auto;" class="card-img-top" alt="...">
-                        <div class="card-body p-2">
-                            <h5 class="card-title">Placa</h5>
-                            <p class="card-text">Data / Hora</p>
-                            <a href="" class="btn btn-dark">Efetuar saída</a>
+        <!-- Cards de Estatísticas -->
+        <div class="row mb-4">
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card border-left-dark shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-dark text-uppercase mb-1">Total Hoje</div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800"><?= $stats_dashboard['total_hoje'] ?></div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-calendar fa-2x text-gray-300"></i>
+                            </div>
                         </div>
-                    </div>               
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card border-left-success shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-success text-uppercase mb-1">No Estacionamento</div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800"><?= $stats_dashboard['no_estacionamento'] ?></div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-car fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card border-left-info shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Saídas Hoje</div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800"><?= $stats_dashboard['saidas_hoje'] ?></div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-road fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card border-left-warning shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Faturamento Hoje</div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800"><?= $stats_dashboard['faturamento_hoje'] ?></div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
+        <!-- Ações Rápidas -->
+        <div class="row mb-4">
+            <div class="col-md-6 mb-4">
+                <div class="card shadow border-0 h-100">
+                    <div class="card-body text-center py-4">
+                        <div class="mb-3">
+                            <span style="width:64px;height:64px;background:#1a1a2e;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;">
+                                <i class="fas fa-car fa-2x text-white"></i>
+                            </span>
+                        </div>
+                        <h5 class="font-weight-bold text-gray-800 mb-1">Registrar Entrada</h5>
+                        <p class="text-muted small mb-3">Registre a chegada de um novo veículo no estacionamento.</p>
+                        <a href="entrada_veiculos.php" class="btn btn-dark btn-sm px-4">
+                            <i class="fas fa-plus mr-1"></i> Nova Entrada
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card shadow border-0 h-100">
+                    <div class="card-body text-center py-4">
+                        <div class="mb-3">
+                            <span style="width:64px;height:64px;background:#856404;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;">
+                                <i class="fas fa-road fa-2x text-white"></i>
+                            </span>
+                        </div>
+                        <h5 class="font-weight-bold text-gray-800 mb-1">Registrar Saída</h5>
+                        <p class="text-muted small mb-3">Efetue a saída e cobrança de um veículo estacionado.</p>
+                        <a href="saida_veiculo.php" class="btn btn-warning btn-sm px-4">
+                            <i class="fas fa-road mr-1"></i> Nova Saída
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-        <div class="container p-5 d-flex justify-content-end">
-            <nav aria-label="...">
-         
-            </nav>
+        <!-- Veículos no Estacionamento -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-dark">
+                    <i class="fas fa-car mr-2"></i>Veículos no Estacionamento
+                </h6>
+                <a href="entrada_veiculos.php" class="btn btn-sm btn-dark">
+                    <i class="fas fa-plus mr-1"></i> Registrar Entrada
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="row" id="vehicles-grid">
+
+                    <?php if (empty($veiculos_estacionados)): ?>
+
+                        <div class="col-12 text-center py-5 text-muted">
+                            <i class="fas fa-parking fa-4x mb-3 d-block text-gray-300"></i>
+                            <p class="mb-1 font-weight-bold">Nenhum veículo no estacionamento.</p>
+                            <p class="small mb-3">Registre a entrada de um veículo para começar.</p>
+                            <a href="entrada_veiculos.php" class="btn btn-outline-dark btn-sm">
+                                <i class="fas fa-plus mr-1"></i> Registrar entrada
+                            </a>
+                        </div>
+
+                    <?php else: ?>
+
+                        <?php foreach ($veiculos_estacionados as $v): ?>
+                        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 mb-3">
+                            <div class="card border-0 shadow-sm h-100"
+                                style="border-top: 4px solid <?= htmlspecialchars($v['cor_hex']) ?> !important;">
+                                <div class="card-body p-3 text-center">
+                                    <i class="fas fa-car fa-2x mb-2"
+                                        style="color: <?= htmlspecialchars($v['icon_hex']) ?>;"></i>
+                                    <h5 class="font-weight-bold mb-1"
+                                        style="font-size:1rem; letter-spacing:1px;">
+                                        <?= htmlspecialchars($v['placa']) ?>
+                                    </h5>
+                                    <p class="text-muted mb-2" style="font-size:0.78rem;">
+                                        <?= htmlspecialchars($v['modelo']) ?> · <?= htmlspecialchars($v['cor']) ?>
+                                    </p>
+                                    <span class="badge bg-light text-dark d-block mb-3" style="font-size:0.73rem;">
+                                        <i class="fas fa-clock mr-1"></i>há <?= htmlspecialchars($v['tempo']) ?>
+                                    </span>
+                                    <a href="saida_veiculo.php?id=<?= $v['id'] ?>"
+                                        class="btn btn-sm btn-warning w-100 font-weight-bold">Saída</a>
+                                </div>
+                            </div>
+                        </div>
+                        <?php endforeach; ?>
+
+                    <?php endif; ?>
+
+                </div>
+            </div>
         </div>
 
     </div>
     <!-- /.container-fluid -->
 
-
     </div>
     <!-- End of Main Content -->
 
-    <?php include_once("./estrutura/footer.php"); ?>
+    <?php include_once("./components/footer.php"); ?>
 
     </div>
     <!-- End of Content Wrapper -->
@@ -73,22 +212,21 @@
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">Sair</h5>
-                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                    <h5 class="modal-title" id="exampleModalLabel">Sair do Sistema</h5>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Fechar">
                         <span aria-hidden="true">×</span>
                     </button>
                 </div>
-                <div class="modal-body">Sair do sistema?</div>
+                <div class="modal-body">Tem certeza que deseja sair do sistema?</div>
                 <div class="modal-footer">
-                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Não</button>
-                    <a class="btn btn-dark" href="./sair.php">Sim</a>
+                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancelar</button>
+                    <a class="btn btn-dark" href="./sair.php">Sim, sair</a>
                 </div>
             </div>
         </div>
     </div>
 
-
-    <?php include("estrutura/import_js.php") ?>
+    <?php include("components/import_js.php") ?>
 
 </body>
 
