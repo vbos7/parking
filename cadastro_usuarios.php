@@ -20,7 +20,6 @@ $perfilBadge = [
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title>Cadastro de Usuários - Estacionamento Senac</title>
     <?php include("components/import_css.php") ?>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 </head>
 
 <body id="page-top">
@@ -269,7 +268,6 @@ $perfilBadge = [
     </div>
 
     <?php include("components/import_js.php") ?>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         <?php if (!empty($errorMsg)): ?>
         Swal.fire({

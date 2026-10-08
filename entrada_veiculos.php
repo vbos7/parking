@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/conn.php';
 
 ?>
 <!DOCTYPE html>
@@ -39,7 +40,7 @@
                         </h6>
                     </div>
                     <div class="card-body">
-                        <form action="./registro_veiculo.php" method="get">
+                        <form action="forms/registro_veiculo.php" method="post">
 
                             <div class="row">
                                 <div class="col-md-6 mb-3">
@@ -54,19 +55,13 @@
                                     <label for="cor" class="form-label font-weight-bold">
                                         Cor <span class="text-danger">*</span>
                                     </label>
+                                    <?php $result_colours = $conn->query("SELECT * FROM cores"); ?>
+
                                     <select class="form-select" id="cor" name="cor" required>
                                         <option value="" disabled selected>Selecione a cor</option>
-                                        <option value="branco">Branco</option>
-                                        <option value="preto">Preto</option>
-                                        <option value="prata">Prata</option>
-                                        <option value="cinza">Cinza</option>
-                                        <option value="vermelho">Vermelho</option>
-                                        <option value="azul">Azul</option>
-                                        <option value="amarelo">Amarelo</option>
-                                        <option value="verde">Verde</option>
-                                        <option value="marrom">Marrom</option>
-                                        <option value="laranja">Laranja</option>
-                                        <option value="outro">Outro</option>
+                                    <?php foreach ($result_colours as $rc): ?>
+                                        <option value="<?= $rc['id'] ?>"><?= $rc['cor'] ?></option>
+                                    <?php endforeach; ?>
                                     </select>
                                 </div>
                             </div>
@@ -79,20 +74,18 @@
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label for="tipo" class="form-label font-weight-bold">Tipo de Veículo</label>
+                                    <?php $result_type = $conn->query("SELECT * FROM tipos_veiculo"); ?>
                                     <select class="form-select" id="tipo" name="tipo">
-                                        <option value="carro">Carro</option>
-                                        <option value="moto">Moto</option>
-                                        <option value="camionete">Camionete</option>
-                                        <option value="van">Van / Utilitário</option>
-                                        <option value="caminhao">Caminhão</option>
-                                        <option value="bicicleta">Bicicleta</option>
+                                        <?php foreach ($result_type as $rt): ?>
+                                            <option value="<?= $rt['id'] ?>"><?= $rt['tipo'] ?></option>
+                                        <?php endforeach; ?>
                                     </select>
                                 </div>
                             </div>
 
                             <div class="mb-3">
-                                <label for="observacoes" class="form-label font-weight-bold">Observações</label>
-                                <textarea name="observacoes" id="observacoes" rows="3"
+                                <label for="obs" class="form-label font-weight-bold">Observações</label>
+                                <textarea name="obs" id="obs" rows="3"
                                     class="form-control"
                                     placeholder="Informações adicionais sobre o veículo..."></textarea>
                             </div>
@@ -152,6 +145,35 @@
     </div>
 
     <?php include("components/import_js.php") ?>
+    <script>
+        <?php if (isset($_GET['status']) && $_GET['status'] === 'success'): ?>
+        Swal.fire({
+            icon: 'success',
+            title: 'Registrado!',
+            text: 'Entrada do veículo registrada com sucesso.',
+            confirmButtonColor: '#1a1a2e',
+            confirmButtonText: 'OK',
+            timer: 2500,
+            timerProgressBar: true
+        });
+        <?php elseif (isset($_GET['status']) && $_GET['status'] === 'campos'): ?>
+        Swal.fire({
+            icon: 'error',
+            title: 'Ops!',
+            text: 'Placa, cor e tipo de veículo são obrigatórios.',
+            confirmButtonColor: '#1a1a2e',
+            confirmButtonText: 'Fechar'
+        });
+        <?php elseif (isset($_GET['status']) && $_GET['status'] === 'erro'): ?>
+        Swal.fire({
+            icon: 'error',
+            title: 'Ops!',
+            text: 'Não foi possível registrar a entrada do veículo.',
+            confirmButtonColor: '#1a1a2e',
+            confirmButtonText: 'Fechar'
+        });
+        <?php endif; ?>
+    </script>
 </body>
 
 </html>

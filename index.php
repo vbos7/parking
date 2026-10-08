@@ -1,6 +1,81 @@
 <?php
-require_once('data/fake_data.php');
 require_once('conn.php');
+require_once('tarifa.php');
+
+$hoje  = date('Y-m-d');
+$agora = date('Y-m-d H:i:s');
+
+// ---------------------------------------------------------------------------
+// ESTATÍSTICAS DO DASHBOARD
+// ---------------------------------------------------------------------------
+$stmt = $conn->prepare("SELECT COUNT(*) AS total FROM estacionamento WHERE DATE(dt_entrada) = ?");
+$stmt->bind_param('s', $hoje);
+$stmt->execute();
+$total_hoje = (int) $stmt->get_result()->fetch_assoc()['total'];
+
+$no_estacionamento = (int) $conn->query(
+    "SELECT COUNT(*) AS total FROM estacionamento WHERE dt_saida IS NULL"
+)->fetch_assoc()['total'];
+
+$stmt = $conn->prepare(
+    "SELECT COUNT(*) AS total, COALESCE(SUM(valor), 0) AS faturamento
+       FROM estacionamento
+      WHERE DATE(dt_saida) = ?"
+);
+$stmt->bind_param('s', $hoje);
+$stmt->execute();
+$saidas = $stmt->get_result()->fetch_assoc();
+
+$stats_dashboard = [
+    'total_hoje'        => $total_hoje,
+    'no_estacionamento' => $no_estacionamento,
+    'saidas_hoje'       => (int) $saidas['total'],
+    'faturamento_hoje'  => 'R$ ' . number_format((float) $saidas['faturamento'], 2, ',', '.'),
+];
+
+// ---------------------------------------------------------------------------
+// VEÍCULOS ATUALMENTE NO ESTACIONAMENTO
+// ---------------------------------------------------------------------------
+$cores_hex = [
+    'Branco'   => '#dee2e6',
+    'Preto'    => '#343a40',
+    'Prata'    => '#adb5bd',
+    'Cinza'    => '#6c757d',
+    'Vermelho' => '#dc3545',
+    'Azul'     => '#0d6efd',
+    'Verde'    => '#198754',
+    'Amarelo'  => '#ffc107',
+    'Marrom'   => '#795548',
+    'Bege'     => '#e8dcc8',
+    'Dourado'  => '#d4af37',
+    'Laranja'  => '#fd7e14',
+    'Vinho'    => '#6f1d2f',
+    'Roxo'     => '#6f42c1',
+    'Rosa'     => '#e83e8c',
+];
+
+$result = $conn->query(
+    "SELECT e.id, e.placa, e.modelo, e.dt_entrada, c.cor AS cor_nome
+       FROM estacionamento e
+       JOIN cores c ON c.id = e.cor
+      WHERE e.dt_saida IS NULL
+   ORDER BY e.dt_entrada DESC"
+);
+
+$veiculos_estacionados = [];
+while ($v = $result->fetch_assoc()) {
+    $hex = $cores_hex[$v['cor_nome']] ?? '#6c757d';
+
+    $veiculos_estacionados[] = [
+        'id'       => $v['id'],
+        'placa'    => $v['placa'],
+        'modelo'   => $v['modelo'] ?? '—',
+        'cor'      => $v['cor_nome'],
+        'cor_hex'  => $hex,
+        'icon_hex' => $hex,
+        'tempo'    => formatar_permanencia(calcular_permanencia_minutos($v['dt_entrada'], $agora)),
+    ];
+}
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -96,7 +171,7 @@ require_once('conn.php');
         </div>
 
         <!-- Ações Rápidas -->
-        <div class="row mb-4">
+        <!-- <div class="row mb-4">
             <div class="col-md-6 mb-4">
                 <div class="card shadow border-0 h-100">
                     <div class="card-body text-center py-4">
@@ -129,7 +204,7 @@ require_once('conn.php');
                     </div>
                 </div>
             </div>
-        </div>
+        </div> -->
 
         <!-- Veículos no Estacionamento -->
         <div class="card shadow mb-4">

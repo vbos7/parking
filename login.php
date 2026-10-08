@@ -1,4 +1,9 @@
 <?php
+$erros = [
+        'campos'   => 'Preencha o usuário e a senha.',
+        'invalido' => 'Usuário ou senha incorretos.',
+];
+$erro = isset($_GET['erro'], $erros[$_GET['erro']]) ? $erros[$_GET['erro']] : '';
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -10,6 +15,7 @@
     <title>Login - Estacionamento Senac</title>
     <?php include("components/import_css.php") ?>
     <link rel="stylesheet" href="./css/login.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 </head>
 
 <body>
@@ -49,7 +55,7 @@
                     <p>Faça login para acessar o sistema</p>
                 </div>
 
-                <form method="post" action="">
+                <form method="post" action="forms/login.php">
                     <div class="form-group mb-4">
                         <label for="usuario" class="form-label fw-semibold">Usuário</label>
                         <div class="input-wrapper">
@@ -94,6 +100,18 @@
     </div>
 
     <?php include("components/import_js.php") ?>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <?php if ($erro): ?>
+        <script>
+            Swal.fire({
+                icon: 'error',
+                title: 'Acesso negado',
+                text: '<?= addslashes($erro) ?>',
+                confirmButtonColor: '#1a1a2e',
+                confirmButtonText: 'Fechar'
+            });
+        </script>
+    <?php endif; ?>
     <script>
         function togglePassword() {
             const field = document.getElementById('senha');

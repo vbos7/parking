@@ -56,6 +56,13 @@
               </a>
           </li>
 
+          <li class="nav-item">
+              <a class="nav-link" href="login.php">
+                  <i class="fas fa-fw fa-sign-in-alt"></i>
+                  <span>Tela de Login</span>
+              </a>
+          </li>
+
           <!-- Divider -->
           <hr class="sidebar-divider d-none d-md-block">
 
